@@ -1,3 +1,4 @@
+// Ejecutor de migraciones SQL puras: aplica archivos pendientes de database/migrations/ y los registra.
 const fs = require('node:fs');
 const path = require('node:path');
 const { Client } = require('pg');
@@ -5,6 +6,7 @@ const dotenv = require('dotenv');
 
 dotenv.config({ path: path.join(__dirname, '../.env'), quiet: true });
 
+// Aplica los archivos .sql en orden dentro de transacciones individuales e idempotentes.
 async function migrate(connectionString = process.env.DATABASE_URL) {
   if (!connectionString) {
     throw new Error('Falta DATABASE_URL para ejecutar las migraciones SQL');

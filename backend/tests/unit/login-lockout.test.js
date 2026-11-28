@@ -3,11 +3,11 @@ const bcrypt = require('bcrypt');
 const { createHash, randomBytes, randomUUID } = require('node:crypto');
 const { MemoryStore } = require('express-rate-limit');
 
-jest.mock('../../src/models', () => ({ User: { findOne: jest.fn() } }));
+jest.mock('../../models', () => ({ User: { findOne: jest.fn() } }));
 
-const { User } = require('../../src/models');
-const env = require('../../src/config/env');
-const { createApp } = require('../../src/app');
+const { User } = require('../../models');
+const { env } = require('../../db');
+const { createApp } = require('../../index');
 
 const validPassword = randomBytes(24).toString('base64url');
 const badPassword = randomBytes(24).toString('base64url');

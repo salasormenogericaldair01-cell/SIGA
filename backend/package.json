@@ -4,24 +4,16 @@
   "private": true,
   "description": "Base del backend del Sistema de Gestión Académica",
   "type": "commonjs",
-  "main": "src/app.js",
+  "main": "index.js",
   "engines": {
     "node": ">=24.0.0 <25"
   },
   "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
+    "dev": "node --watch index.js",
+    "start": "node index.js",
     "test": "jest --runInBand",
-    "test:integration": "node scripts/testing/run-integration-tests.js",
     "db:migrate": "node database/migrate.js",
-    "seed:admin": "node scripts/setup/seed-admin.js",
-    "seed:academic": "node scripts/setup/seed-academic.js",
-    "verify:database-target": "node scripts/operations/verify-database-target.js",
-    "verify:demo-target": "npm run verify:database-target",
-    "seed:e2e-fixtures": "node scripts/testing/seed-e2e-fixtures.js",
-    "seed:demo": "npm run seed:e2e-fixtures",
-    "cleanup:e2e-fixtures": "node scripts/testing/cleanup-e2e-fixtures.js",
-    "cleanup:demo-test": "npm run cleanup:e2e-fixtures"
+    "seed": "node seed.js"
   },
   "jest": {
     "testEnvironment": "node",

@@ -14,7 +14,7 @@ test.each([
   ['TRUST_PROXY_HOPS', { TRUST_PROXY_HOPS: 'all' }],
   ['TRUST_PROXY_HOPS', { TRUST_PROXY_HOPS: '0.5' }],
 ])('rechaza configuración inválida de %s sin revelar valores', (field, overrides) => {
-  const result = spawnSync(process.execPath, ['-e', "require('./src/config/env')"], {
+  const result = spawnSync(process.execPath, ['-e', "require('./db')"], {
     cwd: path.join(__dirname, '../..'),
     env: { ...process.env, ...overrides },
     encoding: 'utf8',

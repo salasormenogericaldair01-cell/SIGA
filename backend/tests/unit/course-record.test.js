@@ -1,4 +1,4 @@
-jest.mock('../../src/models', () => ({
+jest.mock('../../models', () => ({
   sequelize: { transaction: jest.fn() },
   User: { findByPk: jest.fn() },
   Teacher: { findOne: jest.fn(), findByPk: jest.fn() },
@@ -28,10 +28,9 @@ const {
   GradeRecord,
   AttendanceRecord,
   Section,
-} = require('../../src/models');
-const { createApp } = require('../../src/app');
-const { todayLimaISO } = require('../../src/shared/pagination');
-const { respondError } = require('../../src/shared/errors');
+} = require('../../models');
+const { createApp } = require('../../index');
+const { todayLimaISO, respondError } = require('../../middleware/auth');
 
 const app = createApp();
 const users = Object.fromEntries(['ADMIN', 'SECRETARIA', 'DOCENTE', 'ESTUDIANTE'].map((role) => [role, {

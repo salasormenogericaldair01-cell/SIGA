@@ -1,4 +1,4 @@
-jest.mock('../../src/models', () => ({
+jest.mock('../../models', () => ({
   sequelize: { transaction: jest.fn() },
   User: {
     findOne: jest.fn(),
@@ -18,8 +18,8 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { randomUUID } = require('node:crypto');
 const { Op } = require('sequelize');
-const { sequelize, User, Student } = require('../../src/models');
-const { createApp } = require('../../src/app');
+const { sequelize, User, Student } = require('../../models');
+const { createApp } = require('../../index');
 
 const secret = process.env.JWT_SECRET;
 const validPassword = 'UnaFraseSegura123';

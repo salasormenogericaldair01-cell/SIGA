@@ -1,7 +1,7 @@
 const express = require('express');
 const request = require('supertest');
-const app = require('../../src/app');
-const env = require('../../src/config/env');
+const app = require('../../index');
+const { env } = require('../../db');
 
 function appWithHops(hops) {
   const previous = env.TRUST_PROXY_HOPS;

@@ -1,4 +1,4 @@
-jest.mock('../../src/models', () => ({
+jest.mock('../../models', () => ({
   sequelize: { transaction: jest.fn() },
   User: { findByPk: jest.fn() },
   EducationLevel: { findByPk: jest.fn(), findAll: jest.fn(), create: jest.fn() },
@@ -23,9 +23,9 @@ const {
   Enrollment,
   GradeRecord,
   AttendanceRecord,
-} = require('../../src/models');
-const { createApp } = require('../../src/app');
-const { seedAcademic } = require('../../scripts/setup/seed-academic');
+} = require('../../models');
+const { createApp } = require('../../index');
+const { seedAcademic } = require('../../seed');
 
 const app = createApp();
 const id = () => randomUUID();

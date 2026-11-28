@@ -15,32 +15,18 @@ Sistema de Información de Gestión Académica (SIGA). Aplicación web fullstack
 ```
 SIGA/
 ├── backend/
+│   ├── db.js                      ← valida .env con Zod y crea la conexión única Sequelize
+│   ├── index.js                   ← configura Express, monta /api y conecta PostgreSQL al arrancar
+│   ├── seed.js                    ← carga catálogo base (Inicial/Primaria/Secundaria) y 1 ADMIN si está en .env
 │   ├── database/
 │   │   ├── migrate.js             ← ejecutor SQL de migraciones (schema_migrations)
 │   │   └── migrations/            ← 5 migraciones SQL (001 → 005)
-│   └── src/
-│       ├── app.js                 ← Express app factory
-│       ├── server.js              ← valida conexión PostgreSQL con sequelize.authenticate()
-│       ├── config/                ← env.js, db.js (instancia Sequelize)
-│       ├── models/                ← index.js + 12 modelos Sequelize (*.js) y asociaciones
-│       ├── middlewares/           ← auth, error, not-found
-│       ├── routes/                ← index.js (router raíz bajo /api)
-│       ├── shared/                ← crud.js, errors.js, pagination.js, user-projection.js, academic-helpers.js, record-access.js, academic-records.js
-│       └── modules/               ← 1 carpeta directa por entidad (routes, controller, service, validator)
-│           ├── health/
-│           ├── auth/
-│           ├── users/
-│           ├── education-levels/
-│           ├── grades/
-│           ├── academic-periods/
-│           ├── sections/
-│           ├── students/
-│           ├── teachers/
-│           ├── enrollments/
-│           ├── courses/
-│           ├── teaching-assignments/
-│           ├── grade-records/
-│           └── attendance-records/
+│   ├── middleware/
+│   │   └── auth.js                ← authenticate (JWT + BD), authorizeRoles, respondError, notFound, errorHandler, helpers CRUD/paginación
+│   ├── models/                    ← index.js + 12 modelos Sequelize (*.js) y asociaciones
+│   ├── controllers/               ← 5 controladores simples por dominio (auth, user, academic, people, courseRecord)
+│   ├── routes/                    ← 5 archivos de rutas bajo /api (authRoutes, userRoutes, academicRoutes, peopleRoutes, courseRecordRoutes)
+│   └── tests/unit/                ← 9 suites unitarias (90 pruebas con Supertest y modelos simulados)
 └── frontend/
     ├── public/images/
     └── src/
@@ -56,7 +42,7 @@ SIGA/
         └── utils/                 ← buildVersion.js, format.js
 ```
 
-## Modelos de datos (backend/src/models/)
+## Modelos de datos (backend/models/)
 | Modelo              | Descripción                                             |
 |---------------------|---------------------------------------------------------|
 | User                | Cuenta del sistema (roles: ADMIN, SECRETARIA, DOCENTE, ESTUDIANTE) |
@@ -122,11 +108,8 @@ Página genérica que consume la configuración de `resources.js` para renderiza
 5. `202609300001_session_revocation` – tokenVersion en User
 
 ## Patrones conocidos
-- Routers genéricos de backend: `academicRouter(resource)`, `peopleEnrollmentRouter(resource)`, `courseRecordRouter(resource)`.
-- `module-error.js`: clase de error personalizada para respuestas estructuradas.
-- `resources.js` en frontend: configuración declarativa con helpers `field()`, `choice()`, `ref()`.
-- `displayValue()` y `refLabel()` en resources.js manejan la presentación de todos los valores.
-- Sincronización bidireccional `User` ↔ `Student`: actualizar `firstName`/`lastName` en `auth.service`, `users.service` o `students.service` sincroniza el par vinculado dentro de `sequelize.transaction(...)`.
+- Backend plano estilo MVC directo: 5 pares `routes/*Routes.js` → `controllers/*Controller.js` + `middleware/auth.js` (`createCrudHandlers`, `AppError`, `respondError`) + `models/*`.
+- Sincronización bidireccional `User` ↔ `Student`: actualizar `firstName`/`lastName` en `authController.updateProfile`, `userController.update` o `peopleController.students.update` sincroniza el par vinculado dentro de `sequelize.transaction(...)`.
 - Operación docente unificada en `TeacherClassroom.jsx` (`Mi aula`): filtro de asignaciones activas/inactivas, registro grupal en lote (POST/PATCH), filtro por bimestre/fecha y `DELETE` de registros erróneos.
 - `ReferenceField` soporta `extraParams`, `requireParam` (ej. `Asignación → Matrícula` en notas/asistencia y filtro por `academicPeriodId` en traslados de matrícula) y filtra activos por defecto.
 
