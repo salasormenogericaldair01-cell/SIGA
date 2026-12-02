@@ -17,7 +17,11 @@ async function migrate(connectionString = process.env.DATABASE_URL) {
     .filter((name) => name.endsWith('.sql'))
     .sort();
 
-  const client = new Client({ connectionString });
+  const needsSsl = /sslmode=require|\.render\.com(?:[:/]|$)/i.test(connectionString);
+  const client = new Client({
+    connectionString,
+    ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
   await client.connect();
 
   try {

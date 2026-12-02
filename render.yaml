@@ -1,0 +1,73 @@
+databases:
+  - name: siga-db
+    databaseName: siga
+    user: siga
+    plan: free
+
+services:
+  - type: web
+    name: siga-api
+    runtime: node
+    plan: free
+    branch: feat/sequelize
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm run db:migrate && npm run seed && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: siga-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: CORS_ORIGIN
+        value: https://siga-web.onrender.com
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_FIRST_NAME
+        sync: false
+      - key: ADMIN_LAST_NAME
+        sync: false
+
+  - type: web
+    name: siga-web
+    runtime: static
+    branch: feat/sequelize
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_URL
+        fromService:
+          name: siga-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL

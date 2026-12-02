@@ -44,15 +44,30 @@ function createApp() {
 const app = createApp();
 app.createApp = createApp;
 
+// Inicia PostgreSQL + servidor HTTP verificando errores de bind (Express 5 pasa error al callback).
+async function startServer({ db = sequelize, application = app, port = env.PORT } = {}) {
+  await db.authenticate();
+  const server = await new Promise((resolve, reject) => {
+    const instance = application.listen(port, (error) => {
+      if (error) return reject(error);
+      return resolve(instance);
+    });
+  });
+  server.on('error', (error) => {
+    console.error('Error en servidor HTTP SIGA:', error.code || error.name || 'Error');
+    process.exitCode = 1;
+  });
+  console.log(`API SIGA escuchando en puerto ${port}`);
+  return server;
+}
+
+app.startServer = startServer;
+
 // Arranca el servidor HTTP solo cuando se ejecuta directamente (node index.js).
 if (require.main === module) {
-  (async () => {
-    await sequelize.authenticate();
-    app.listen(env.PORT, () => {
-      console.log(`API SIGA escuchando en puerto ${env.PORT}`);
-    });
-  })().catch((error) => {
+  startServer().catch(async (error) => {
     console.error('Error al iniciar API SIGA:', error.code || error.name || 'Error');
+    await sequelize.close().catch(() => {});
     process.exit(1);
   });
 }

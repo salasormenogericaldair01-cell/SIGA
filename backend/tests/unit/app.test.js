@@ -69,3 +69,23 @@ test('un salto de proxy separa los límites de login por IP reenviada', async ()
   await attempt('192.0.2.10').expect(429);
   await attempt('192.0.2.11').expect(400);
 });
+
+describe('startServer', () => {
+  test('rechaza con EADDRINUSE sin anunciar escucha falsa si el puerto ya está ocupado', async () => {
+    const net = require('node:net');
+    const blocker = net.createServer();
+    await new Promise((resolve) => blocker.listen(0, resolve));
+    const { port } = blocker.address();
+    const fakeDb = { authenticate: jest.fn().mockResolvedValue(undefined) };
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+
+    try {
+      await expect(app.startServer({ db: fakeDb, application: app.createApp(), port }))
+        .rejects.toMatchObject({ code: 'EADDRINUSE' });
+      expect(logSpy).not.toHaveBeenCalled();
+    } finally {
+      logSpy.mockRestore();
+      await new Promise((resolve) => blocker.close(resolve));
+    }
+  });
+});

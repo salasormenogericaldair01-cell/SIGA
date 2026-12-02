@@ -43,10 +43,13 @@ if (!parsed.success) {
 
 const env = parsed.data;
 
+const needsSsl = /sslmode=require|\.render\.com(?:[:/]|$)/i.test(env.DATABASE_URL);
+
 // Instancia compartida de Sequelize para todos los modelos y transacciones.
 const sequelize = new Sequelize(env.DATABASE_URL, {
   dialect: 'postgres',
   logging: false,
+  ...(needsSsl ? { dialectOptions: { ssl: { require: true, rejectUnauthorized: false } } } : {}),
 });
 
 module.exports = { sequelize, env };
